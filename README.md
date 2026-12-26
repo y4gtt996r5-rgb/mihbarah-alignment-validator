@@ -1,74 +1,100 @@
 # Mihbarah Alignment Validator
 
-English · [Bahasa Indonesia](README.id.md) · v0.1.0
+English · [Bahasa Indonesia](README.id.md)
 
-Check whether an Indonesian translation lines up with its Arabic source across page breaks. This local Python tool reads Mihbarah-format JSON and writes a review list. It works offline with Python 3.10+ and the standard library. No API key or library account is required.
+[![Validator tests](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/actions/workflows/tests.yml)
 
-## Why check a page marked PASS?
+Find passages where an Indonesian translation has slipped onto the wrong page or row of its Arabic source. The validator reads CSV, TSV or Mihbarah chapter JSON, then writes a list for human review. It runs offline with Python 3.10+ and the standard library. No API key or account is required.
 
-A translation can be complete across two pages and still put a sentence on the wrong one. Readers who follow a page citation may then see Arabic and Indonesian text that say different things.
+**[Download the main branch](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/heads/main.zip)** and unzip it to try CSV, TSV and the optional number checks. Release `v0.1.0` supports JSON only.
 
-The two examples use invented text. Maryam reads three books on the first page and writes seven notes on the next. In the shifted version, the Indonesian words *Ia menulis 7 catatan* appear one page early. Both pages carry PASS labels. The validator checks the content independently and flags the misplaced number.
+## A sentence one page early
 
-| Page | Arabic source | Indonesian in the shifted example |
+In this invented example, Maryam reads three books on page 1 and writes seven notes on page 2. The Indonesian phrase *Ia menulis 7 catatan* appears one page early. A reader checking the citation on page 2 would find only the end of the sentence.
+
+| Page | Arabic source | Indonesian translation |
 | --- | --- | --- |
 | 1 | قرأت مريم ٣ كتب في المكتبة. | Maryam membaca 3 buku di perpustakaan. Ia menulis 7 catatan |
 | 2 | وكتبت ٧ ملاحظات في دفترها. | di buku tulisnya. |
 
+Both pages in the [JSON version](examples/shifted/001.json) carry `PASS` labels. The validator compares the texts directly and flags the misplaced number.
+
 ## Try it locally
 
-Run these commands from the folder containing `validasi.py`. Each output directory must be new and outside the input folder. If you repeat the demo, choose new output names.
+Open a terminal in the folder containing `validasi.py`. Use a new output folder for each run. The first command intentionally returns exit code 1 so you can see how `--strict` reports a possible shift.
 
 ### Windows PowerShell
 
 ```powershell
-py -3 -m unittest -v
-py -3 validasi.py examples/shifted --book 101 --akhir 1 --out review-shifted
-py -3 validasi.py examples/corrected --book 101 --akhir 1 --out review-corrected
+py -3 validasi.py examples/shifted.csv --out review-shifted-csv --strict
+py -3 validasi.py examples/corrected.csv --out review-corrected-csv --strict
 ```
 
 ### macOS or Linux
 
 ```sh
-python3 -m unittest -v
+python3 validasi.py examples/shifted.csv --out review-shifted-csv --strict
+python3 validasi.py examples/corrected.csv --out review-corrected-csv --strict
+```
+
+Open `batas.csv` in each output folder and compare the results.
+
+| Input | Expected result | Exit code |
+| --- | --- | --- |
+| [shifted.csv](examples/shifted.csv) | `TINJAU` with `angka ← 7` means the translated 7 appears one row early. | 1 |
+| [corrected.csv](examples/corrected.csv) | `TANPA_SINYAL` means the checks found no sign of a shift. | 0 |
+
+## Use your own data
+
+### CSV or TSV
+
+Put one pair of texts in each row, in reading order. Export as UTF-8 with or without a BOM. Use commas for `.csv` or tabs for `.tsv`. Quote cells containing a delimiter or a line break. Use these header names in any order.
+
+| Header | What to enter |
+| --- | --- |
+| `arabic` | Required Arabic source text |
+| `indonesian` | Required Indonesian translation |
+| `id` | Optional unique, nonempty identifier. Omit the column to generate `row-0001`, `row-0002`, and so on. |
+| `page` | Optional page label for the report |
+
+Other columns are ignored. Replace the example path above with your file path. The validator compares neighboring rows in file order, so keep unrelated texts in separate files.
+
+### Mihbarah JSON
+
+Use [the corrected chapter](examples/corrected/001.json) as a template. Name the files `001.json`, `002.json`, and so on. Choose an output folder outside the input folder. On Windows, replace `python3` with `py -3`.
+
+```sh
 python3 validasi.py examples/shifted --book 101 --akhir 1 --out review-shifted
 python3 validasi.py examples/corrected --book 101 --akhir 1 --out review-corrected
 ```
 
-Open `batas.csv` in each output folder. The shifted example should show `TINJAU` and `angka ← 7`. The corrected example should show `TANPA_SINYAL`. The arrow points toward the page where the translated number appears. Both source files remain unchanged.
+Only JSON folders accept `--book` (integer book ID, default 8565), `--awal` and `--akhir` (inclusive chapter range, default 1–67), and `--katalog` (optional review catalogue). The validator also checks section IDs, page metadata and gaps in paragraph ranges. It checks bilingual headings separately at chapter transitions.
 
-## What the checks cover
+## Read the reports
 
-- Structure checks include missing text, duplicate or unordered section IDs, page metadata and gaps in paragraph ranges.
-- Adjacent sections within a chapter are compared for number mismatches, selected Arabic–Indonesian word pairs, punctuation and quotation breaks.
-- Chapter transitions receive a separate heading check. The complete set of within-chapter checks does not run across chapters.
-- A small set of domain-specific rules flags some terminology and markup for human review.
+For either format, `--check-numbers` flags missing or extra occurrences of digit sequences within each row or section in `makna.csv`. It matches Arabic, Persian and Western digits (٧, ۷, 7). Spelled-out numbers and formatting differences can trigger false alarms.
 
-## Use your own data
-
-Start with [the corrected example](examples/corrected/001.json) as a schema example. Each input folder contains one file per chapter, named `001.json`, `002.json`, and so on. Set `--book` to the integer book ID in the JSON. Set `--awal` and `--akhir` to the first and last chapter numbers, inclusive. The original defaults are book 8565 and chapters 1 through 67. If you maintain an existing Mihbarah review catalogue, supply it with `--katalog path/to/catalogue.json`. Both examples run without a catalogue.
-
-The tool writes a combined `hasil.json` and a CSV for each nonempty group. The command-line messages and report keys are in Indonesian.
+The validator leaves your inputs unchanged. It writes `hasil.json` and a CSV for each nonempty group. Command-line messages and report keys are in Indonesian.
 
 | Report | Contents |
 | --- | --- |
-| `bab.csv` | Chapter summary and file checksums |
-| `batas.csv` | Adjacent sections and signals |
-| `struktur.csv` | Errors and metadata needing review |
-| `makna.csv` | Selected terminology and markup warnings |
-| `antarbab.csv` | Chapter transitions, including short excerpts of the input |
+| `bab.csv` | File or chapter summary and SHA-256 checksum |
+| `batas.csv` | Adjacent rows or sections and any signs of a shift |
+| `struktur.csv` | Structural errors and items needing review |
+| `makna.csv` | Selected terminology, markup and optional number warnings |
+| `antarbab.csv` | Chapter transitions with short source excerpts, for JSON only |
 
-By default a successful structural check returns exit code 0, even if there are review flags. Add `--strict` to return 1 when review is needed. Fatal structure or usage errors return 2. On the two examples, strict mode should return 1 for shifted and 0 for corrected.
+By default, review flags allow exit code 0. Add `--strict` to return 1 when review is needed. Invalid input, fatal structural errors or incorrect usage return 2.
 
 ## Evidence and limits
 
 The original Mihbarah audit covered 67 chapters and 694 sections in one book. It checked 627 within-chapter boundaries and recorded 66 chapter transitions. This is one internal use case. We have no independent accuracy estimate for other books.
 
-Human review is essential. Repeated numbers, paraphrases and words with several possible translations can cause false alarms. A clean result can miss errors. The vocabulary rules in `LEX` and `meaning()` reflect the original subject matter. Review them before using the tool in another domain.
+The checks look for numbers, selected Arabic–Indonesian word pairs, punctuation and quotation breaks in neighboring rows or sections within a chapter. Repeated numbers and paraphrases can trigger false alarms. A clean result can miss errors. Review the texts yourself and check the subject-specific vocabulary in `LEX` and `meaning()` before using it in another field.
 
 ## Privacy and contributions
 
-Reports may contain source text. Keep real data, generated reports and private reference catalogues out of public issues and commits. See [CONTRIBUTING.md](CONTRIBUTING.md) for a simple way to report an error.
+Reports can include identifiers, page labels and source excerpts. Keep real data, generated reports and private catalogues out of public issues and commits. See [CONTRIBUTING.md](CONTRIBUTING.md) for testing and reporting guidance.
 
 ## Maintainer and license
 

@@ -7,6 +7,9 @@ review-*/
 hasil/
 katalog.json
 *.csv
+*.tsv
 *.json
+!examples/shifted.csv
+!examples/corrected.csv
 !examples/shifted/001.json
 !examples/corrected/001.json

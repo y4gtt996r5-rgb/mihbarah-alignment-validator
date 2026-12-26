@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- Check Arabic–Indonesian text pairs in UTF-8 CSV or TSV files, with optional IDs and page labels. Try the shifted and corrected examples in the [quick start](README.md#try-it-locally).
+- Use `--check-numbers` to compare digit counts in each pair, including repeated values and different numeral scripts.
+- Distinguish Arabic words that share a prefix, reduce false alerts around closing quotes and reject booleans and decimals in integer fields.
+- Count only the boundaries actually checked and skip comparisons across invalid rows.
+- Run the test suite on Linux and Windows for pull requests and pushes to `main` with [GitHub Actions](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/actions/workflows/tests.yml).
+
 ## v0.1.0
 
 This first standalone version checks page alignment in Arabic–Indonesian chapter files. It flags possible shifts between adjacent sections, checks metadata and writes CSV and JSON reports for human review.

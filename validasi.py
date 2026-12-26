@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Ahmad Fauzan
-"""Audit pasangan halaman Arab–Indonesia lokal. Python 3.10+, tanpa jaringan.
-Jalankan dengan --help. Tidak menulis ke direktori input.
+"""Audit teks Arab–Indonesia dari tabel CSV/TSV atau folder JSON Mihbarah.
+Python 3.10+, tanpa jaringan. Berkas sumber tidak diubah.
 """
 import argparse
 import csv
@@ -12,7 +12,10 @@ import re
 import sys
 import unicodedata
 from collections import Counter
+from functools import partial
 from pathlib import Path
+
+from parallel_text import audit_pairs
 
 AR, ID = "arabic", "indonesian"
 ROOT = Path(__file__).resolve().parent
@@ -25,7 +28,25 @@ def normal(s):
 
 
 def digits(s):
-    return Counter((int(x) for x in re.findall('\\d+', s)))
+    """Count digit sequences across scripts without parsing arbitrary-size integers."""
+    def decimal(token):
+        value = ''.join(str(unicodedata.decimal(c)) for c in token)
+        return value.lstrip('0') or '0'
+
+    return Counter(decimal(token) for token in re.findall(r'\d+', s))
+
+
+def number_flags(s):
+    """Report unmatched occurrences on either side of one translation pair."""
+    source, translation = digits(s[AR]), digits(s[ID])
+    flags = []
+    for counts, label in ((source - translation, 'angka kurang'),
+                          (translation - source, 'angka berlebih')):
+        if counts:
+            values = [n if count == 1 else f'{n} (×{count})'
+                      for n, count in counts.items()]
+            flags.append(label + ': ' + ', '.join(values))
+    return flags
 
 
 def fingerprint(*texts):
@@ -42,7 +63,7 @@ def quoted(s):
 
 # Pencocokan lokal. Padanan berupa alternatif, bukan daftar istilah wajib.
 LEX = [
- ('الجن','jin'),('القيامة','kiamat'),('الشرك','syirik|kesyirikan|persekutukan'),
+ ('الجن',r'jin\b'),('القيامة','kiamat'),('الشرك','syirik|kesyirikan|persekutukan'),
  ('الجنة','surga|jannah'),('النار','neraka|api'),('الموت','kematian|mati'),
  ('شفاعة','syafaat|syafa.at'),('العدل','keadilan|adil'),('العبادة','ibadah|sembah'),
  ('الخالق','pencipta'),('صفات','sifat'),('الرحمة','rahmat|kasih sayang'),
@@ -70,27 +91,36 @@ def boundary(s,t):
     a,b,c,d=map(normal,[s[AR],s[ID],t[AR],t[ID]])
     body=normal(quoted(t))
     flags=[]
-    for u,v,x,y,arrow in [(a,b,c,d,'→'),(c,d,a,b,'←')]:
+    na, nb, nc, nd = map(digits, (a, b, c, d))
+    for u,v,x,y,arrow in [(na,nb,nc,nd,'→'),(nc,nd,na,nb,'←')]:
         # Nilai sama, selisih berlawanan pada kedua bagian.
-        nums=(digits(u)-digits(v)) & (digits(y)-digits(x))
-        if nums:flags.append('angka '+arrow+' '+','.join(map(str,sorted(nums))))
+        nums = (u - v) & (y - x)
+        if nums:
+            ordered = sorted(nums, key=lambda n: (len(n), n))
+            flags.append('angka ' + arrow + ' ' + ','.join(ordered))
+
     def clues(src,other,target,own):
-        return sorted({w for w in WORDS.findall(src) if w not in other
-                       and TERMS[w].search(target) and not TERMS[w].search(own)})
+        candidates = set(WORDS.findall(src)) - set(WORDS.findall(other))
+        return sorted(w for w in candidates
+                      if TERMS[w].search(target) and not TERMS[w].search(own))
+
     back=clues(body[:280],a,b[-520:],d)
     fwd=clues(a[-280:],c,d[:520],b)
     if back:flags.append('kata ← '+' '.join(back))
     if fwd:flags.append('kata → '+' '.join(fwd))
-    if not re.search(r'[.؟!،:؛…﴾"]$',a) and re.search(r'[.:!?][”’"\)]*$',b) and re.match('[A-Z“«﴿]',t[ID].lstrip()):
+    closing = '”’"»)]} '
+    if (not a.rstrip(closing).endswith(tuple('.؟?!،:؛…﴾'))
+            and b.rstrip(closing).endswith(tuple('.:!?'))
+            and re.match('[A-Z“«﴿]', t[ID].lstrip())):
         flags.append('akhir kalimat berbeda')
     if a.count('﴿')>a.count('﴾') and b.count('﴿')==b.count('﴾') and re.search(r'﴾|[”’]',b[-12:]):
         flags.append('batas kutipan')
     return flags
 
 
-def meaning(s):
+def meaning(s, *, check_numbers=False):
     a,b=normal(s[AR]),normal(s[ID])
-    flags=[]
+    flags = number_flags(s) if check_numbers else []
     for src,dst,title in [
        ('شراحيل','syurahbil','nama شراحيل / Syurahbil'),
        ('تزكية النفس|يزكي نفسه|نزكي انفسنا','penyucian diri|menyucikan diri','makna تزكية النفس'),
@@ -106,7 +136,12 @@ def meaning(s):
     return flags
 
 
-def audit(folder, chapters, book, known=None):
+def _matches(value, expected):
+    """JSON booleans and floats must not pass integer ID or count checks."""
+    return type(value) is type(expected) and value == expected
+
+
+def audit(folder, chapters, book, known=None, *, check_numbers=False):
     """Check chapter structure and page boundaries, keeping the input untouched."""
     rows = []
     issues = []
@@ -123,19 +158,20 @@ def audit(folder, chapters, book, known=None):
         key = f'{n:03}'
         f = folder / (key + '.json')
         try:
-            obj = json.loads(f.read_text(encoding='utf-8-sig'))
+            data = f.read_bytes()
+            obj = json.loads(data.decode('utf-8-sig'))
             if not isinstance(obj, dict):
                 raise ValueError('objek bab diperlukan')
         except (OSError, ValueError) as e:
             add(key, str(e))
             continue
-        if obj.get('chapter') != n or obj.get('book_id') != book:
+        if not _matches(obj.get('chapter'), n) or not _matches(obj.get('book_id'), book):
             add(key, 'chapter/book_id tidak sesuai')
         z = obj.get('sections')
         if not isinstance(z, list) or not z:
             add(key, 'sections kosong atau salah tipe')
             continue
-        if obj.get('section_count') != len(z):
+        if not _matches(obj.get('section_count'), len(z)):
             add(key, 'section_count tidak sesuai')
         for k in ['translation_qc', 'alignment_status']:
             if obj.get(k) != 'PASS':
@@ -148,9 +184,11 @@ def audit(folder, chapters, book, known=None):
             add(key, 'page_reports tidak tersedia', 'REVIEW')
             reports = []
         else:
-            if len(reports) != len(z) or obj.get('arabic_page_units') != len(z):
+            if len(reports) != len(z) or not _matches(obj.get('arabic_page_units'), len(z)):
                 add(key, 'jumlah unit tidak sesuai')
-            if obj.get('indonesian_remaining') != 0 or obj.get('indonesian_paragraphs') != obj.get('indonesian_consumed'):
+            consumed = obj.get('indonesian_consumed')
+            if (type(consumed) is not int or not _matches(obj.get('indonesian_remaining'), 0)
+                    or not _matches(obj.get('indonesian_paragraphs'), consumed)):
                 add(key, 'cakupan paragraf tidak tuntas')
         start = 1
         valid = {}
@@ -178,7 +216,7 @@ def audit(folder, chapters, book, known=None):
             if 'volume' not in s:
                 missing_vol += 1
             pages = s.get('api_pages', [s.get('api_page')])
-            if not isinstance(pages, list) or not pages or pages[0] != s.get('api_page'):
+            if not isinstance(pages, list) or not pages or not _matches(pages[0], s.get('api_page')):
                 add(sid, 'api_pages tidak konsisten')
                 continue
             # Numbered pages are sequential inside a chapter. A prefix has no number.
@@ -204,10 +242,10 @@ def audit(folder, chapters, book, known=None):
                 pv = r.get('pair_validation')
                 if r.get('status') != 'PASS' or not isinstance(pv, dict) or any((pv.get(k) != [] for k in ['missing_arabic', 'missing_indonesian', 'duplicate_arabic', 'duplicate_indonesian'])):
                     add(sid, 'status/pair_validation bermasalah')
-                if r.get('page') != (s.get('api_page') or 'PREFIX'):
+                if not _matches(r.get('page'), s.get('api_page') or 'PREFIX'):
                     add(sid, 'nomor page_reports berbeda')
                 end = r.get('indonesian_end')
-                if r.get('indonesian_start') != start or type(end) != int or end < start:
+                if not _matches(r.get('indonesian_start'), start) or type(end) is not int or end < start:
                     add(sid, 'celah atau tumpang tindih indeks')
                 if type(end) == int:
                     start = end + 1
@@ -220,7 +258,7 @@ def audit(folder, chapters, book, known=None):
             if i == len(z) - 1:
                 previous = (n, s)
             valid[i] = s
-            for flag in meaning(s):
+            for flag in meaning(s, check_numbers=check_numbers):
                 extra.append(dict(id=sid, indikasi=flag))
         if reports and start - 1 != obj.get('indonesian_consumed'):
             add(key, 'akhir rentang paragraf salah')
@@ -228,6 +266,7 @@ def audit(folder, chapters, book, known=None):
             add(key, f'{missing_qc} bagian tanpa alignment_qc', 'REVIEW')
         if missing_vol:
             add(key, f'{missing_vol} bagian tanpa atribut volume', 'REVIEW')
+        before = len(rows)
         for i, s in valid.items():
             if i + 1 not in valid:
                 continue
@@ -242,7 +281,8 @@ def audit(folder, chapters, book, known=None):
                 else:
                     state = 'BERUBAH_TINJAU'
             rows.append(dict(bab=n, kiri=sid, kanan=t.get('id'), hal_kiri=page(s), hal_kanan=page(t), status=state, sinyal=' | '.join(flags)))
-        summary.append(dict(bab=n, bagian=len(z), laporan=len(reports), batas=len(z) - 1, sha256=hashlib.sha256(f.read_bytes()).hexdigest()))
+        summary.append(dict(bab=n, bagian=len(z), laporan=len(reports),
+                            batas=len(rows) - before, sha256=hashlib.sha256(data).hexdigest()))
     return dict(bab=summary, batas=rows, struktur=issues, makna=extra, antarbab=transitions)
 
 
@@ -251,7 +291,7 @@ def load_catalogue(path, book_id):
     if path is None:
         return {}
     cat = json.loads(path.read_text(encoding="utf-8-sig"))
-    if not isinstance(cat, dict) or cat.get("book_id") != book_id:
+    if not isinstance(cat, dict) or not _matches(cat.get("book_id"), book_id):
         raise ValueError("katalog berbeda buku atau book_id tidak ada")
     if not isinstance(cat.get("batas"), dict):
         raise ValueError("katalog harus memuat objek batas")
@@ -293,39 +333,56 @@ def write_results(out, result):
                 })
 
 
+def audit_chapters(args):
+    book = 8565 if args.book is None else args.book
+    first = 1 if args.awal is None else args.awal
+    last = 67 if args.akhir is None else args.akhir
+    if first < 1 or last < first:
+        raise ValueError("rentang bab tidak sah")
+    cat = load_catalogue(args.katalog, book)
+    result = audit(args.input, range(first, last + 1), book, cat.get("batas"),
+                   check_numbers=args.check_numbers)
+    if cat:
+        digest = {d["bab"]: d["sha256"] for d in result["bab"]}
+        notes = []
+        for entry in cat["kajian"]:
+            if not any(n in digest for n in entry["bab"]):
+                continue
+            same = all(digest.get(n) == cat["sha256"][str(n)] for n in entry["bab"])
+            notes.append({
+                "id": entry["id"],
+                "status": "ACUAN" if same else "PERIKSA_ULANG",
+                "temuan": entry["judul"],
+            })
+        result["kajian"] = notes
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", type=Path, help="folder berisi berkas JSON per bab")
+    parser.add_argument("input", type=Path, help="folder JSON atau tabel .csv/.tsv dengan kolom arabic dan indonesian")
     parser.add_argument("--out", type=Path, required=True, help="folder BARU di luar input")
-    parser.add_argument("--awal", type=int, default=1, help="bab pertama (1)")
-    parser.add_argument("--akhir", type=int, default=67, help="bab terakhir (67)")
-    parser.add_argument("--book", type=int, default=8565, help="nomor buku (8565)")
-    parser.add_argument("--katalog", type=Path, help="katalog kasus dan hash acuan opsional")
     parser.add_argument("--strict", action="store_true", help="kode 1 bila ada temuan atau sinyal")
+    parser.add_argument("--check-numbers", action="store_true",
+                        help="tandai angka yang kurang atau berlebih dalam tiap pasangan teks")
+    group = parser.add_argument_group("khusus folder JSON Mihbarah")
+    group.add_argument("--awal", type=int, help="bab pertama (1)")
+    group.add_argument("--akhir", type=int, help="bab terakhir (67)")
+    group.add_argument("--book", type=int, help="nomor buku (8565)")
+    group.add_argument("--katalog", type=Path, help="katalog kasus dan hash acuan opsional")
     args = parser.parse_args()
-    if not args.input.is_dir():
-        parser.error("folder input tidak ditemukan")
-    if args.awal < 1 or args.akhir < args.awal:
-        parser.error("rentang bab tidak sah")
     if args.out.resolve().is_relative_to(args.input.resolve()) or args.out.exists():
         parser.error("gunakan folder baru di luar input")
     try:
-        cat = load_catalogue(args.katalog, args.book)
-        chapters = range(args.awal, args.akhir + 1)
-        result = audit(args.input, chapters, args.book, cat.get("batas"))
-        if cat:
-            digest = {d["bab"]: d["sha256"] for d in result["bab"]}
-            notes = []
-            for entry in cat["kajian"]:
-                if not any(n in digest for n in entry["bab"]):
-                    continue
-                same = all(digest.get(n) == cat["sha256"][str(n)] for n in entry["bab"])
-                notes.append({
-                    "id": entry["id"],
-                    "status": "ACUAN" if same else "PERIKSA_ULANG",
-                    "temuan": entry["judul"],
-                })
-            result["kajian"] = notes
+        if args.input.is_dir():
+            result = audit_chapters(args)
+        elif args.input.is_file():
+            if any(x is not None for x in (args.book, args.awal, args.akhir, args.katalog)):
+                parser.error("--book, --awal, --akhir dan --katalog hanya untuk folder JSON")
+            check = partial(meaning, check_numbers=args.check_numbers)
+            result = audit_pairs(args.input, boundary, check)
+        else:
+            parser.error("input tidak ditemukan")
         write_results(args.out, result)
     except (OSError, ValueError) as error:
         parser.error(str(error))
