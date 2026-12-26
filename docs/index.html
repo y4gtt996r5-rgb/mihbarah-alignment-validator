@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f9f8f3">
+  <meta name="description" content="Periksa keselarasan terjemahan Arab–Indonesia langsung di peramban. Gunakan CSV, TSV, atau tempel teks. Tanpa akun atau unggahan ke server.">
+  <title>Mihbarah · Validator terjemahan Arab–Indonesia</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="engine.js" defer></script>
+  <script src="audit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icons">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .4a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7 0-.7 0-.7 1.2.1 1.9 1.3 1.9 1.3 1 1.8 2.8 1.3 3.5 1 .1-.7.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.4-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2 1-.3 2-.4 3-.4s2 .1 3 .4c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.4 5.9.5.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .4Z"/></symbol>
+    <symbol id="sheet" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 8h16M4 14h16M10 8v14"/></symbol>
+    <symbol id="text" viewBox="0 0 24 24"><path d="M4 7V4h16v3M12 4v16m-4 0h8"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M6.4 18H6A5 5 0 0 1 5 8.1a7.1 7.1 0 0 1 13.7 1.3A4.4 4.4 0 0 1 18 18h-.4M12 21V10m-4 4 4-4 4 4"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.4"/><circle cx="16" cy="17" r="2.4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" stroke="none" d="M10 7.5 17 12l-7 4.5Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="12" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l2 3h8a2 2 0 0 1 2 2v2M2 19l3-8h17l-3 9H3Z"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a href="./" class="brand"><img src="mark.svg" alt="" width="38" height="38">Mihbarah</a>
+      <nav>
+        <button id="help"><svg><use href="#book"/></svg><span data-en="Guide">Panduan</span></button>
+        <a class="git" href="https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator" target="_blank" rel="noopener" aria-label="GitHub"><svg><use href="#github"/></svg><span>GitHub</span></a>
+        <label class="language"><svg><use href="#globe"/></svg>
+          <select id="language" aria-label="Bahasa / Language"><option value="id">ID</option><option value="en">EN</option></select>
+          <svg><use href="#chevron"/></svg>
+        </label>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1><span data-en="Translation checker">Validator terjemahan</span><br><em data-en="Arabic–Indonesian">Arab–Indonesia</em></h1>
+        <p data-en="Find text that shifted between rows, mismatched numbers and terms that may need a closer look.">Temukan pergeseran teks antarbaris, perbedaan angka, dan istilah yang perlu ditinjau.</p>
+      </div>
+      <img src="manuscript.svg" width="430" height="210" alt="">
+    </div>
+    <noscript>Aktifkan JavaScript untuk memeriksa berkas secara lokal. Enable JavaScript for local validation.</noscript>
+    <section class="workspace" aria-label="Validator">
+      <div class="input">
+        <div class="toolbar">
+          <div role="tablist" aria-label="Input">
+            <button role="tab" aria-selected="true" id="fileTab" aria-controls="filePanel"><svg><use href="#sheet"/></svg><span data-en="File">Berkas</span></button>
+            <button role="tab" aria-selected="false" id="pasteTab" tabindex="-1" aria-controls="pastePanel"><svg><use href="#text"/></svg><span data-en="Paste text">Tempel teks</span></button>
+          </div>
+          <button id="template" class="link"><svg><use href="#download"/></svg><span data-en="Template">Templat CSV</span></button>
+        </div>
+        <div id="filePanel" role="tabpanel" aria-labelledby="fileTab">
+          <input id="file" type="file" accept=".csv,.tsv" hidden>
+          <div id="drop">
+            <div class="upload-icon"><svg><use id="fileIcon" href="#upload"/></svg></div>
+            <strong id="fileTitle" dir="auto" data-en="Drop your file here">Seret berkas ke sini</strong>
+            <span id="fileInfo" data-en="CSV or TSV · Up to 10 MB">CSV atau TSV · Maks. 10 MB</span>
+            <button id="pick" class="secondary"><svg><use href="#folder"/></svg><span data-en="Choose file">Pilih berkas</span></button>
+          </div>
+        </div>
+        <div id="pastePanel" role="tabpanel" aria-labelledby="pasteTab" hidden>
+          <p data-en="One pair per line. Keep both sides in the same order.">Satu pasangan per baris. Samakan urutan kedua teks.</p>
+          <div class="pair">
+            <label><span data-en="Arabic">Bahasa Arab</span>
+              <textarea id="arabic" dir="rtl" lang="ar" placeholder="الصق النص العربي هنا" spellcheck="false" autocomplete="off"></textarea>
+              <small></small>
+            </label>
+            <label><span data-en="Indonesian">Bahasa Indonesia</span>
+              <textarea id="indonesian" lang="id" placeholder="Tempel terjemahan di sini" spellcheck="false" autocomplete="off"></textarea>
+              <small></small>
+            </label>
+          </div>
+        </div>
+        <div class="input-bottom">
+          <span id="sampleHint" data-en="No file yet?">Belum punya berkas?</span>
+          <button id="sample" class="link"><svg><use href="#play"/></svg><span data-en="Try example">Coba contoh</span></button>
+          <button id="clear" hidden><svg><use href="#close"/></svg><span data-en="Clear">Hapus</span></button>
+        </div>
+      </div>
+      <div class="checks">
+        <h2><svg><use href="#settings"/></svg><span data-en="Checks">Jenis pemeriksaan</span></h2>
+        <label><span><b data-en="Text alignment">Pergeseran teks</b><small data-en="Compare neighboring rows">Bandingkan baris bersebelahan</small></span><input type="checkbox" role="switch" id="shift" checked></label>
+        <label><span><b data-en="Number matching">Kesesuaian angka</b><small data-en="Find missing or extra numbers">Cari angka yang hilang atau berlebih</small></span><input type="checkbox" role="switch" id="numbers" checked></label>
+        <label><span><b data-en="Terminology and markup">Istilah dan penanda</b><small data-en="Review selected terms and tags">Tinjau padanan istilah dan tag</small></span><input type="checkbox" role="switch" id="terms" checked></label>
+        <button class="primary" id="run"><span data-en="Check translation">Periksa terjemahan</span><svg><use href="#arrow"/></svg></button>
+      </div>
+    </section>
+    <div id="alert" role="alert" hidden></div>
+    <p class="privacy"><svg><use href="#lock"/></svg><span data-en="Your text stays in this browser. No files are sent to a server.">Teks diproses di peramban Anda. Berkas tidak dikirim ke server.</span></p>
+    <section id="results" class="workspace" tabindex="-1" hidden aria-labelledby="heading">
+      <div class="summary">
+        <div><h2 id="heading" data-en="Check results">Hasil pemeriksaan</h2><p id="totals" aria-live="polite"></p></div>
+        <div class="buttons">
+          <button id="exportCsv" class="secondary"><svg><use href="#download"/></svg>CSV</button>
+          <button id="exportJson" class="secondary"><svg><use href="#download"/></svg>JSON</button>
+        </div>
+      </div>
+      <div id="compare" hidden><span></span><button class="link"></button></div>
+      <div id="filters"></div>
+      <div id="findings"></div>
+      <div id="pagination"><button id="prev" class="secondary" data-en="Previous">Sebelumnya</button><span></span><button id="next" class="secondary" data-en="Next">Berikutnya</button></div>
+      <p id="caution" data-en="These are suggestions for human review. Exports include IDs, page labels and signals. Keep your reports private.">Temuan perlu ditinjau manusia. Laporan memuat ID, label halaman, dan petunjuk pemeriksaan. Simpan laporan secara pribadi.</p>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Mihbarah <span class="dot">·</span> <a href="https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0</a></span>
+    <a id="feedback" target="_blank" rel="noopener"><svg><use href="#chat"/></svg><span data-en="Give feedback">Beri masukan</span><svg class="small"><use href="#external"/></svg></a>
+  </footer>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <button id="dismiss" aria-label="Tutup / Close"><svg><use href="#close"/></svg></button>
+    <h2 id="guideTitle" data-en="Quick guide">Panduan singkat</h2>
+    <section lang="id">
+      <h3>1. Siapkan pasangan teks</h3>
+      <p>Pilih <b>Tempel teks</b> dan isi satu pasangan per baris. Atau simpan tabel sebagai CSV (koma atau titik koma) atau TSV (tab) dalam UTF-8. Wajib ada kolom <code>arabic</code> dan <code>indonesian</code>. Kolom <code>id</code> harus unik jika dipakai. Kolom <code>page</code> boleh diisi nomor halaman.</p>
+      <p>Batas per berkas 10 MB, 25.000 baris data, dan 131.072 karakter per sel. Pisahkan buku yang berbeda. Gunakan versi Python untuk bab JSON Mihbarah.</p>
+      <h3>2. Pilih pemeriksaan</h3>
+      <p>Periksa pergeseran antarbaris, selisih angka di setiap pasangan, atau padanan istilah tertentu. Struktur tabel selalu diperiksa. Baris yang rusak memutus perbandingan.</p>
+      <h3>3. Tinjau hasil</h3>
+      <p>Ketuk temuan untuk melihat pasangan teksnya. Bilangan yang ditulis dengan huruf dan parafrasa bisa memicu peringatan. Hasil tanpa temuan tidak menjamin ketepatan terjemahan.</p>
+      <p>Unduh daftar temuan (CSV) atau laporan lengkap (JSON). Gunakan contoh buatan saat mengirim masukan publik di GitHub.</p>
+    </section>
+    <section lang="en" hidden>
+      <h3>1. Prepare your text</h3>
+      <p>Choose <b>Paste text</b> and enter one pair per line. Or export UTF-8 CSV (comma or semicolon) or TSV (tab) with <code>arabic</code> and <code>indonesian</code> columns. Optional columns are <code>id</code> (unique) and <code>page</code> (page label).</p>
+      <p>Limit each file to 10 MB, 25,000 records and 131,072 characters per cell. Keep separate books in separate files. Use the Python version for Mihbarah JSON chapters.</p>
+      <h3>2. Choose checks</h3>
+      <p>Look for shifts across adjacent rows, number differences within a pair, or selected terms. Structural checks always run. Invalid rows break the comparison.</p>
+      <h3>3. Review the results</h3>
+      <p>Open a finding to compare the texts. Written-out numbers and paraphrases can trigger warnings. A clean report can still miss translation errors.</p>
+      <p>Download findings as CSV or the full report as JSON. Only share invented examples in public GitHub feedback.</p>
+    </section>
+    <button id="tryGuide" class="primary" data-en="Try example">Coba contoh</button>
+  </dialog>
+</body>
+</html>
