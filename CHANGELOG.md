@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- [Check translations in your browser](https://y4gtt996r5-rgb.github.io/mihbarah-alignment-validator/) in Indonesian or English. Files and pasted text stay on your device. Review flagged pairs and download CSV findings or a JSON report. The browser app lives in `docs/` on `main`, separate from the v0.2.0 command-line release.
+
 ## v0.2.0
 
 - Check Arabic–Indonesian text pairs in UTF-8 CSV or TSV files, with optional IDs and page labels. Try the shifted and corrected examples in the [quick start](README.md#try-it-locally).

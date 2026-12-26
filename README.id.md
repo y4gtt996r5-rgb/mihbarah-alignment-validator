@@ -4,9 +4,16 @@
 
 [![Pengujian validator](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/actions/workflows/tests.yml)
 
-Alat ini membantu penyunting menemukan terjemahan bahasa Indonesia yang bergeser ke halaman atau baris lain dari teks Arabnya. Alat ini membaca berkas CSV, TSV, atau JSON per bab berformat Mihbarah, lalu membuat daftar bagian yang perlu ditinjau. Pemeriksaan berjalan di komputer Anda dengan Python 3.10 atau versi yang lebih baru dan pustaka standarnya, tanpa koneksi internet, kunci API, atau akun.
+**[Buka validator di peramban](https://y4gtt996r5-rgb.github.io/mihbarah-alignment-validator/)** untuk memeriksa terjemahan Arab–Indonesia di perangkat Anda tanpa memasang aplikasi, membuat akun, atau mengunggah naskah.
 
-**[Unduh v0.2.0 (ZIP)](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/tags/v0.2.0.zip)** lalu ekstrak berkasnya untuk memeriksa berkas CSV dan TSV serta mencoba opsi `--check-numbers`.
+## Memeriksa terjemahan di peramban
+
+1. Pilih bahasa Indonesia atau Inggris melalui **ID / EN**. Pilih **Coba contoh**, buka berkas CSV atau TSV berformat UTF-8, atau pilih **Tempel teks** dan masukkan satu pasang teks per baris.
+2. Pilih **Periksa terjemahan** lalu tinjau bagian teks, angka, dan istilah yang ditandai. Anda dapat mengunduh daftar temuan dalam format CSV atau laporan dalam format JSON. Keduanya menggunakan label berbahasa Indonesia.
+
+Batas masukan di peramban adalah 10 MB, 25.000 baris data, dan 131.072 karakter per sel. Untuk memeriksa folder berisi berkas JSON per bab Mihbarah, gunakan perintah Python di bawah.
+
+Untuk bekerja tanpa internet, [unduh cabang utama](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/heads/main.zip), ekstrak berkas ZIP, lalu buka `docs/index.html`. Jika peramban membatasi akses berkas lokal, jalankan `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` dari folder proyek hasil ekstraksi dan buka [localhost](http://127.0.0.1:8000/). Di Windows, ganti `python3` dengan `py -3`.
 
 ## Kalimat yang muncul satu halaman terlalu awal
 
@@ -19,7 +26,9 @@ Dalam contoh buatan ini, Maryam membaca tiga buku di halaman pertama dan menulis
 
 Kedua halaman dalam [contoh JSON](examples/shifted/001.json) berstatus `PASS`. Alat ini membandingkan kedua teks secara langsung dan menandai angka yang bergeser.
 
-## Mencoba dua contoh
+## Mencoba dua contoh dengan Python
+
+**[Unduh versi terminal v0.2.0 (ZIP)](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/tags/v0.2.0.zip)** lalu ekstrak berkasnya. Alat ini berjalan tanpa internet dengan Python 3.10 atau versi yang lebih baru dan pustaka standarnya.
 
 Buka terminal di folder yang berisi `validasi.py`. Pilih nama folder keluaran yang belum ada setiap kali menjalankan perintah. Perintah pertama sengaja menggunakan contoh yang menghasilkan kode keluar 1 agar Anda dapat melihat cara `--strict` menandai kemungkinan pergeseran.
 
@@ -70,7 +79,7 @@ python3 validasi.py examples/corrected --book 101 --akhir 1 --out review-correct
 
 Opsi `--book` (nomor buku, bawaan 8565), `--awal` dan `--akhir` (rentang bab, bawaan 1–67), serta `--katalog` (katalog acuan opsional) hanya berlaku untuk folder JSON. Alat ini juga memeriksa ID bagian, metadata halaman, serta celah dan tumpang tindih dalam penomoran paragraf. Saat berganti bab, alat ini memeriksa judul bab dalam kedua bahasa secara terpisah.
 
-## Membaca laporan
+## Membaca laporan dari versi terminal
 
 Pada kedua format masukan, `--check-numbers` menandai rangkaian angka yang hilang atau muncul terlalu sering dalam terjemahan tiap baris atau bagian. Hasilnya tercatat di `makna.csv`. Alat ini mengenali angka Arab, Persia, dan Barat (٧, ۷, 7). Bilangan yang ditulis dengan huruf atau perbedaan format angka dapat memicu peringatan keliru.
 

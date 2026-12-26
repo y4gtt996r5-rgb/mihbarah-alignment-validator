@@ -4,9 +4,16 @@ English · [Bahasa Indonesia](README.id.md)
 
 [![Validator tests](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/actions/workflows/tests.yml)
 
-Find passages where an Indonesian translation has slipped onto the wrong page or row of its Arabic source. The validator reads CSV, TSV or Mihbarah chapter JSON, then writes a list for human review. It runs offline with Python 3.10+ and the standard library. No API key or account is required.
+**[Open the browser validator](https://y4gtt996r5-rgb.github.io/mihbarah-alignment-validator/)** to check Arabic–Indonesian translations on your device without installing anything, creating an account or uploading your text.
 
-**[Download v0.2.0 (ZIP)](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/tags/v0.2.0.zip)** and unzip it to check CSV and TSV files and try `--check-numbers`.
+## In your browser
+
+1. Switch between Indonesian and English with **ID / EN**. Select **Try example**, choose a UTF-8 CSV or TSV file, or use **Paste text** with one matching pair per line.
+2. Select **Check translation** and review the flagged text, numbers and terms. You can download the findings as CSV or the report as JSON. Both exports use Indonesian labels.
+
+Browser limits are 10 MB, 25,000 data rows and 131,072 characters per cell. For Mihbarah chapter folders, use the Python commands below.
+
+To work offline, [download the main branch](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/heads/main.zip), unzip it and open `docs/index.html`. If your browser restricts local files, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` from the extracted project folder and open [localhost](http://127.0.0.1:8000/). On Windows, replace `python3` with `py -3`.
 
 ## A sentence one page early
 
@@ -20,6 +27,8 @@ In this invented example, Maryam reads three books on page 1 and writes seven no
 Both pages in the [JSON version](examples/shifted/001.json) carry `PASS` labels. The validator compares the texts directly and flags the misplaced number.
 
 ## Try it locally
+
+**[Download the v0.2.0 command-line tool (ZIP)](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/tags/v0.2.0.zip)** and unzip it. It runs offline with Python 3.10+ and the standard library.
 
 Open a terminal in the folder containing `validasi.py`. Use a new output folder for each run. The first command intentionally returns exit code 1 so you can see how `--strict` reports a possible shift.
 
@@ -70,7 +79,7 @@ python3 validasi.py examples/corrected --book 101 --akhir 1 --out review-correct
 
 Only JSON folders accept `--book` (integer book ID, default 8565), `--awal` and `--akhir` (inclusive chapter range, default 1–67), and `--katalog` (optional review catalogue). The validator also checks section IDs, page metadata and gaps in paragraph ranges. It checks bilingual headings separately at chapter transitions.
 
-## Read the reports
+## Read the command-line reports
 
 For either format, `--check-numbers` flags missing or extra occurrences of digit sequences within each row or section in `makna.csv`. It matches Arabic, Persian and Western digits (٧, ۷, 7). Spelled-out numbers and formatting differences can trigger false alarms.
 
