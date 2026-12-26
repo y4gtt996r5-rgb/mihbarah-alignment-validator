@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+review-*/
+hasil/
+katalog.json
+*.csv
+*.json
+!examples/shifted/001.json
+!examples/corrected/001.json
