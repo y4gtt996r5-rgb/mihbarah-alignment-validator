@@ -6,7 +6,7 @@
 
 Alat ini membantu penyunting menemukan terjemahan bahasa Indonesia yang bergeser ke halaman atau baris lain dari teks Arabnya. Alat ini membaca berkas CSV, TSV, atau JSON per bab berformat Mihbarah, lalu membuat daftar bagian yang perlu ditinjau. Pemeriksaan berjalan di komputer Anda dengan Python 3.10 atau versi yang lebih baru dan pustaka standarnya, tanpa koneksi internet, kunci API, atau akun.
 
-**[Unduh versi terbaru dari cabang main](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/heads/main.zip)** lalu ekstrak berkas ZIP untuk mencoba CSV, TSV, dan opsi pemeriksaan angka. Versi `v0.1.0` hanya mendukung JSON.
+**[Unduh v0.2.0 (ZIP)](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/tags/v0.2.0.zip)** lalu ekstrak berkasnya untuk memeriksa berkas CSV dan TSV serta mencoba opsi `--check-numbers`.
 
 ## Kalimat yang muncul satu halaman terlalu awal
 

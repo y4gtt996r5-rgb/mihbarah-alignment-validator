@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## v0.2.0
 
 - Check Arabic–Indonesian text pairs in UTF-8 CSV or TSV files, with optional IDs and page labels. Try the shifted and corrected examples in the [quick start](README.md#try-it-locally).
 - Use `--check-numbers` to compare digit counts in each pair, including repeated values and different numeral scripts.

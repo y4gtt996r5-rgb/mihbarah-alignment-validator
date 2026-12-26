@@ -6,7 +6,7 @@ English · [Bahasa Indonesia](README.id.md)
 
 Find passages where an Indonesian translation has slipped onto the wrong page or row of its Arabic source. The validator reads CSV, TSV or Mihbarah chapter JSON, then writes a list for human review. It runs offline with Python 3.10+ and the standard library. No API key or account is required.
 
-**[Download the main branch](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/heads/main.zip)** and unzip it to try CSV, TSV and the optional number checks. Release `v0.1.0` supports JSON only.
+**[Download v0.2.0 (ZIP)](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/archive/refs/tags/v0.2.0.zip)** and unzip it to check CSV and TSV files and try `--check-numbers`.
 
 ## A sentence one page early
 
