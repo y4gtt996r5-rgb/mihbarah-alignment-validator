@@ -1,0 +1,47 @@
+name: Publish v0.2.0
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v0.2.0.yml']
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'y4gtt996r5-rgb/mihbarah-alignment-validator' && github.event.before == '0908c43e1655908129fee15f8bdae0b8b5b46f20'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the tested v0.2.0 commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v0.2.0" --jq '[.[] | select(.ref == "refs/tags/v0.2.0")] | length')
+          test "$existing" = 0 || { echo "v0.2.0 already exists"; exit 1; }
+          gh release create v0.2.0 --repo "$GITHUB_REPOSITORY" \
+            --target 0908c43e1655908129fee15f8bdae0b8b5b46f20 --latest \
+            --title "Mihbarah Alignment Validator v0.2.0" --notes-file - <<'NOTES'
+          Check Arabic–Indonesian translations offline, directly from a spreadsheet export or a Mihbarah JSON folder.
+
+          - Read UTF-8 CSV and TSV files with `arabic` and `indonesian` columns. You can also supply `id` and `page`.
+          - Use `--check-numbers` to flag missing or extra occurrences of numbers, including Arabic, Persian and Western digits.
+          - Get fewer false alerts around quoted sentences and clearer errors for malformed rows and JSON metadata.
+
+          ### Try the examples
+
+          Extract the source ZIP and run these commands from the project folder with Python 3.10 or later. On Windows, replace `python3` with `py -3`.
+
+          ```sh
+          python3 validasi.py examples/shifted.csv --out review-shifted --check-numbers
+          python3 validasi.py examples/corrected.csv --out review-corrected --check-numbers
+          ```
+
+          The first example flags a 7 that appears one row early. The corrected example has no flags. These checks help guide human review.
+
+          [English guide](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/blob/v0.2.0/README.md) · [Panduan bahasa Indonesia](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/blob/v0.2.0/README.id.md) · [Changes since v0.1.0](https://github.com/y4gtt996r5-rgb/mihbarah-alignment-validator/compare/v0.1.0...v0.2.0)
+          NOTES
